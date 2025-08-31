@@ -1,5 +1,6 @@
-import { Column, PrimaryGeneratedColumn, Entity, OneToMany } from "typeorm";
+import { Column, PrimaryGeneratedColumn, Entity, OneToMany, OneToOne } from "typeorm";
 import { Address } from "./address.entity";
+import { Cart } from "src/cart/entities/cart.entity";
 
 @Entity()
 export class User {
@@ -20,6 +21,9 @@ export class User {
 
   @OneToMany(() => Address, (address) => address.user)
   addresses: Address[];
+
+  @OneToMany(() => Cart, (cart) => cart.user)
+  carts: Cart[];
 
   @Column()
   createdAt: Date;
