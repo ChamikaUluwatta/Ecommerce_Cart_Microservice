@@ -10,9 +10,8 @@ export class CartItem {
   @ManyToOne(() => Cart, (cart) => cart.items)
   cart: Cart;
 
-  @ManyToMany(() => Product)
-  @JoinTable()
-  products: Product[];
+  @ManyToOne(()=> Product, (product) => product.cartItems)
+  products: Product;
 
   @Column()
   quantity: number;
