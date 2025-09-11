@@ -1,32 +1,50 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe, HttpStatus, HttpCode } from '@nestjs/common';
 import { CartService } from './cart.service';
+import { AddToCartDto } from './dto/add-to-cart.dto';
+import { UpdateCartItemDto } from './dto/update-cart-item.dto';
 
 @Controller('cart')
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
-  @Post()
-  create(@Body() createCartDto) {
-    return this.cartService.create(createCartDto);
+  @Get('user/:userId')
+  async getUserCart(@Param('userId', ParseIntPipe) userId: number) {
+    return await this.cartService.getCartByUserId(userId);
   }
 
-  @Get()
-  findAll() {
-    return this.cartService.findAll();
+  @Post('user/:userId/items')
+  async addToCart(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Body() addToCartDto: AddToCartDto
+  ) {
+    return await this.cartService.addToCart(userId, addToCartDto.productId, addToCartDto.quantity);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.cartService.findOne(+id);
+  @Patch('user/:userId/items/:productId')
+  async updateCartItem(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('productId', ParseIntPipe) productId: number,
+    @Body() updateCartItemDto: UpdateCartItemDto
+  ) {
+    return await this.cartService.updateCartItemQuantity(userId, productId, updateCartItemDto.quantity);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCartDto) {
-    return this.cartService.update(+id, updateCartDto);
+  @Delete('user/:userId/items/:productId')
+  async removeFromCart(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('productId', ParseIntPipe) productId: number
+  ) {
+    return await this.cartService.removeFromCart(userId, productId);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.cartService.remove(+id);
+  @Delete('user/:userId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async clearCart(@Param('userId', ParseIntPipe) userId: number) {
+    return await this.cartService.clearCart(userId);
+  }
+
+  @Get('user/:userId/total')
+  async getCartTotal(@Param('userId', ParseIntPipe) userId: number) {
+    return await this.cartService.getCartTotal(userId);
   }
 }
