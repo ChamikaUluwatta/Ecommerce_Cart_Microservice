@@ -1,4 +1,4 @@
-import { Column, Entity, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { Cart } from './cart.entity';
 import { Product } from 'src/product/entities/product.entity';
 
@@ -7,11 +7,11 @@ export class CartItem {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Cart, (cart) => cart.items)
+  @ManyToOne(() => Cart, (cart) => cart.items, { onDelete: 'CASCADE' })
   cart: Cart;
 
-  @ManyToOne(()=> Product, (product) => product.cartItems)
-  products: Product;
+  @ManyToOne(() => Product, (product) => product.cartItems)
+  product: Product;
 
   @Column()
   quantity: number;
@@ -19,9 +19,9 @@ export class CartItem {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   price_at_purchase: number;
 
-  @Column()
+  @CreateDateColumn()
   createdAt: Date;
 
-  @Column()
+  @UpdateDateColumn()
   updatedAt: Date;
 }

@@ -1,5 +1,6 @@
 import { CartItem } from "src/cart/entities/cartItems.entity";
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from "typeorm";
+import { ProductImage } from "./product_Image.entity";
 
 @Entity()
 export class Product{
@@ -15,12 +16,15 @@ export class Product{
     @Column("decimal", { precision: 10, scale: 2 })
     price: number;
 
-    @OneToMany(()=> CartItem, (cartItem) => cartItem.products)
+    @OneToMany(() => CartItem, (cartItem) => cartItem.product)
     cartItems: CartItem[];
 
-    @Column()
+    @OneToMany(() => ProductImage, (image) => image.productId, { cascade: true })
+    images: ProductImage[];
+
+    @CreateDateColumn()
     createdAt: Date;
 
-    @Column()
+    @UpdateDateColumn()
     updatedAt: Date;
 }
