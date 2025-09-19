@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package cart;
+
+service CartService {
+  rpc GetCart(GetCartRequest) returns (GetCartResponse);
+  rpc AddToCart(AddToCartRequest) returns (AddToCartResponse);
+  rpc UpdateCartItem(UpdateCartItemRequest) returns (UpdateCartItemResponse);
+  rpc RemoveFromCart(RemoveFromCartRequest) returns (RemoveFromCartResponse);
+  rpc ClearCart(ClearCartRequest) returns (ClearCartResponse);
+}
+
+message GetCartRequest {
+  int32 user_id = 1;
+}
+message GetCartResponse {
+  Cart cart = 1;
+}
+message AddToCartRequest {
+  int32 user_id = 1;
+  int32 product_id = 2;
+  int32 quantity = 3;
+}
+message AddToCartResponse {
+  Cart cart = 1;
+}
+message UpdateCartItemRequest {
+  int32 cart_item_id = 1;
+  int32 quantity = 2;
+}
+message UpdateCartItemResponse {
+  Cart cart = 1;
+}
+message RemoveFromCartRequest {
+  int32 cart_item_id = 1;
+}
+message RemoveFromCartResponse {
+  Cart cart = 1;
+}
+message ClearCartRequest {
+  int32 user_id = 1;
+}
+message ClearCartResponse {
+  bool success = 1;
+}
+message Cart {
+  int32 id = 1;
+  int32 user_id = 2;
+  string status = 3;
+  double total_amount = 4;
+  repeated CartItem items = 5;
+}
+
+message CartItem {
+  int32 id = 1;
+  int32 product_id = 2;
+  int32 quantity = 3;
+  double unit_price = 4;
+  double total_price = 5;
+  Product product = 6;
+}
+
+message Product {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  int32 stock_quantity = 5;
+  string category = 6;
+  repeated string image_urls = 7;
+}
+
+
