@@ -4,8 +4,7 @@ import { ProductService } from './product-service.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity';
 import { ProductImage } from './entities/product_Image.entity';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { join } from 'path';
+
 @Module({
   imports: [
     TypeOrmModule.forRoot({

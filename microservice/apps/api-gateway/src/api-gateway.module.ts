@@ -36,9 +36,9 @@ import { UserController } from './user/user.controller';
           localUrl: 'localhost:50003',
         },
       }
-    ]),
-  ],
-  controllers: [CartController, HealthController, ProductController, UserController],
+      
+  ])],
+  controllers: [CartController,HealthController,ProductController,UserController],
   providers: [],
 })
 export class ApiGatewayModule {}
