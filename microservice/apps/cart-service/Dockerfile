@@ -8,9 +8,9 @@ RUN npm install
 
 COPY . .
 
-RUN npm run build cart-service
+RUN npm run build:cart-service
 
-EXPOSE 50001
+EXPOSE 50001:50001
 
-CMD ["npm", "run", "start:prod"]
+CMD ["node", "dist/apps/cart-service/main"]
 

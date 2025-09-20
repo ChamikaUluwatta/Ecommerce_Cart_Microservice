@@ -1,0 +1,103 @@
+name: ecommerce_cart_microservice
+services:
+  cart-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cart_service_db
+    ports:
+      - '5433:5432'
+    volumes:
+      - cart_db_data:/var/lib/postgresql/data
+  product-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: product_service_db
+    ports:
+      - '5434:5432'
+    volumes:
+      - product_db_data:/var/lib/postgresql/data
+  user-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: user_service_db
+    ports:
+      - '5435:5432'
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+
+  cart-service:
+    build:
+      context: .
+      dockerfile: apps/cart-service/Dockerfile
+    environment:
+      DB_HOST: cart-db
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_DATABASE: cart_service_db
+    ports:
+      - '50001:50001'
+    depends_on:
+      - cart-db
+      - product-service
+      - user-service
+    volumes:
+      - ./proto:/proto
+    
+  product-service:
+    build:
+      context: .
+      dockerfile: apps/product-service/Dockerfile
+    environment:
+      DB_HOST: product-db
+      DB_PORT: 5432 
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_DATABASE: product_service_db
+    ports:
+      - '50002:50002'
+    depends_on:
+      - product-db
+    volumes:
+      - ./proto:/proto
+
+  user-service:
+    build:
+      context: .
+      dockerfile: apps/user-service/Dockerfile
+    environment:
+      DB_HOST: user-db
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_DATABASE: user_service_db
+    ports:
+      - '50003:50003'
+    depends_on:
+      - user-db
+    volumes:
+      - ./proto:/proto
+  api-gateway:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    ports:
+      - '3000:3000'
+    depends_on:
+      - cart-service
+      - product-service
+      - user-service
+    volumes:
+      - ./proto:/proto
+
+
+volumes:
+  cart_db_data:
+  product_db_data:
+  user_db_data:

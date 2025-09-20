@@ -15,7 +15,7 @@ import { UserController } from './user/user.controller';
         options: {
           package: 'product',
           protoPath: join(__dirname, '../../../proto/product.proto'),
-          localUrl: 'localhost:50002',
+          url: 'product-service:50002',
         },
       },
       {
@@ -24,7 +24,7 @@ import { UserController } from './user/user.controller';
         options: {
           package: 'cart',
           protoPath: join(__dirname, '../../../proto/cart.proto'),
-          localUrl: 'localhost:50002',
+          url: 'cart-service:50001',  // Fixed port to match the cart service
         },
       },
       {
@@ -33,7 +33,7 @@ import { UserController } from './user/user.controller';
         options: {
           package: 'user',
           protoPath: join(__dirname, '../../../proto/user.proto'),
-          localUrl: 'localhost:50003',
+          url: 'user-service:50003',
         },
       }
       

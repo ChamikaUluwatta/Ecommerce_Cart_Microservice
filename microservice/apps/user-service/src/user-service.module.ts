@@ -14,7 +14,7 @@ import { User } from '../entities/user.entity';
       username: process.env.DB_USERNAME || 'postgres',
       password: process.env.DB_PASSWORD || 'postgres',
       database: process.env.DB_DATABASE || 'user_service_db',
-      entities: [__dirname + '/**/*.entity{.ts,.js}'],
+      entities: [User, Address],
       synchronize: true,
     }),
     TypeOrmModule.forFeature([User, Address]),

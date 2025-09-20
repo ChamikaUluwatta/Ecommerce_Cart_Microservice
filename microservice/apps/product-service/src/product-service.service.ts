@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Product } from './entities/product.entity';
-import { ProductImage } from './entities/product_Image.entity';
+import { ProductImage } from './entities/product_image.entity';
 
 @Injectable()
 export class ProductService {

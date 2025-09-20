@@ -8,9 +8,9 @@ RUN npm install
 
 COPY . .
 
-RUN npm run build api-gateway
+RUN npm run build:api-gateway
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start:prod"]
+CMD ["node", "dist/apps/api-gateway/main"]
 

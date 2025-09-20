@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { ProductImage } from './product_Image.entity';
+import { ProductImage } from './product_image.entity';
 
 @Entity('products')
 export class Product {

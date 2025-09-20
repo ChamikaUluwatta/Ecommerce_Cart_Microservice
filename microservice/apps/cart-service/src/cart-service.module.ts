@@ -27,7 +27,7 @@ import { join } from 'path';
         options: {
           package: 'product',
           protoPath: join(__dirname, '../../../proto/product.proto'),
-          url: 'localhost:50002',
+          url: 'product-service:50002',
         },
       },
       {
@@ -36,7 +36,7 @@ import { join } from 'path';
         options: {
           package: 'user',
           protoPath: join(__dirname, '../../../proto/user.proto'),
-          url: 'localhost:50003',
+          url: 'user-service:50003',
         },
       },
     ]),
