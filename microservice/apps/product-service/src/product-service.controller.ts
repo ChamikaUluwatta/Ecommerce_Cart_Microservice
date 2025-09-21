@@ -87,6 +87,12 @@ export class ProductController {
     return { new_stock_quantity: newStockQuantity };
   }
 
+  @GrpcMethod('ProductService', 'SeedProducts')
+  async seedProducts() {
+    const result = await this.productService.seed();
+    return { message: result };
+  }
+
   private transformProductToGrpc(product: any) {
     return {
       id: product.id,

@@ -1,10 +1,24 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  Inject,
+} from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import { Observable } from 'rxjs';
 
 interface ProductService {
   getProduct(data: { id: number }): Observable<any>;
-  getProducts(data: { page?: number; limit?: number; category?: string }): Observable<any>;
+  getProducts(data: {
+    page?: number;
+    limit?: number;
+    category?: string;
+  }): Observable<any>;
   createProduct(data: {
     name: string;
     description: string;
@@ -23,6 +37,7 @@ interface ProductService {
     image_urls?: string[];
   }): Observable<any>;
   deleteProduct(data: { id: number }): Observable<any>;
+  SeedProducts(data: {}): Observable<string>;
 }
 
 @Controller('products')
@@ -32,14 +47,15 @@ export class ProductController {
   constructor(@Inject('PRODUCT_SERVICE') private client: ClientGrpc) {}
 
   onModuleInit() {
-    this.productService = this.client.getService<ProductService>('ProductService');
+    this.productService =
+      this.client.getService<ProductService>('ProductService');
   }
 
   @Get()
   getProducts(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @Query('category') category?: string
+    @Query('category') category?: string,
   ): Observable<any> {
     return this.productService.getProducts({
       page: page ? parseInt(page) : undefined,
@@ -54,28 +70,32 @@ export class ProductController {
   }
 
   @Post()
-  createProduct(@Body() body: {
-    name: string;
-    description: string;
-    price: number;
-    stock_quantity: number;
-    category: string;
-    image_urls: string[];
-  }): Observable<any> {
+  createProduct(
+    @Body()
+    body: {
+      name: string;
+      description: string;
+      price: number;
+      stock_quantity: number;
+      category: string;
+      image_urls: string[];
+    },
+  ): Observable<any> {
     return this.productService.createProduct(body);
   }
 
   @Put(':id')
   updateProduct(
     @Param('id') id: string,
-    @Body() body: {
+    @Body()
+    body: {
       name?: string;
       description?: string;
       price?: number;
       stock_quantity?: number;
       category?: string;
       image_urls?: string[];
-    }
+    },
   ): Observable<any> {
     return this.productService.updateProduct({ id: parseInt(id), ...body });
   }
@@ -83,5 +103,10 @@ export class ProductController {
   @Delete(':id')
   deleteProduct(@Param('id') id: string): Observable<any> {
     return this.productService.deleteProduct({ id: parseInt(id) });
+  }
+
+  @Post('seed')
+  seedProducts(): Observable<string> {
+    return this.productService.SeedProducts({});
   }
 }

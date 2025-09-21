@@ -10,6 +10,7 @@ service ProductService {
   rpc DeleteProduct(DeleteProductRequest) returns (DeleteProductResponse);
   rpc GetProductStock(GetProductStockRequest) returns (GetProductStockResponse);
   rpc UpdateProductStock(UpdateProductStockRequest) returns (UpdateProductStockResponse);
+  rpc SeedProducts(Empty) returns (SeedProductsResponse);
 }
 
 message GetProductRequest {
@@ -96,3 +97,9 @@ message Product {
   string created_at = 8;
   string updated_at = 9;
 }
+
+message SeedProductsResponse {
+  string message = 1;
+}
+
+message Empty {}
