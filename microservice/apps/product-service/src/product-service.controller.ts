@@ -101,7 +101,10 @@ export class ProductController {
       price: product.price,
       stock_quantity: product.stockQuantity,
       category: product.category,
-      image_urls: product.images?.map(img => img.url) || [],
+      images: product.images?.map(img => ({
+        id: img.id,
+        url: img.url
+      })) || [],
       created_at: product.createdAt?.toISOString(),
       updated_at: product.updatedAt?.toISOString()
     };

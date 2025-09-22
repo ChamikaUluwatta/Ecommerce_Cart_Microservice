@@ -20,7 +20,7 @@ export class ProductService {
   ): Promise<{ products: Product[]; total: number }> {
     const queryBuilder = this.productRepository
       .createQueryBuilder('product')
-      .leftJoinAndSelect('product.images', 'images')
+      .leftJoinAndSelect('product.images', 'product_images')
       .skip((page - 1) * limit)
       .take(limit);
 

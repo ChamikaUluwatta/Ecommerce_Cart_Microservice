@@ -86,6 +86,11 @@ message UpdateProductStockResponse {
   int32 new_stock_quantity = 1;
 }
 
+message ProductImage {
+  int32 id = 1;
+  string url = 2;
+}
+
 message Product {
   int32 id = 1;
   string name = 2;
@@ -93,7 +98,7 @@ message Product {
   double price = 4;
   int32 stock_quantity = 5;
   string category = 6;
-  repeated string image_urls = 7;
+  repeated ProductImage images = 7;
   string created_at = 8;
   string updated_at = 9;
 }
