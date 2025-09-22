@@ -1,28 +1,22 @@
 import React, { useState, useEffect } from "react";
 
-interface ProductVariant {
-  node: {
-    price: {
-      amount: string;
-      currencyCode: string;
-    };
-  };
+interface ProductImage {
+  id: number;
+  url: string;
 }
 
 interface Product {
-  node: {
-    id: string;
-    title: string;
-    description: string;
-    featuredImage: {
-      id: string;
-      url: string;
-    };
-    variants: {
-      edges: ProductVariant[];
-    };
-  };
-}
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  stock_quantity: number;
+  category: string;
+  images: ProductImage[];
+  created_at: string;
+  updated_at: string;
+};
+
 
 const Home: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -33,7 +27,7 @@ const Home: React.FC = () => {
     const fetchProducts = async () => {
       try {
         const response = await fetch(
-          "https://mock.shop/api?query={products(first:%2020){edges%20{node%20{id%20title%20description%20featuredImage%20{id%20url}%20variants(first:%203){edges%20{node%20{price%20{amount%20currencyCode}}}}}}}}"
+          "http://localhost:3000/products"
         );
 
         if (!response.ok) {
@@ -41,9 +35,20 @@ const Home: React.FC = () => {
         }
 
         const data = await response.json();
-        setProducts(data.data.products.edges);
+        console.log("API Response:", data);
+        
+        // Handle the response format from the API
+        if (data && data.products) {
+          setProducts(data.products);
+        } else if (Array.isArray(data)) {
+          setProducts(data);
+        } else {
+          throw new Error("Unexpected data format");
+        }
+        
         setLoading(false);
       } catch (err: any) {
+        console.error("Fetch error:", err);
         setError(err.message);
         setLoading(false);
       }
@@ -72,33 +77,42 @@ const Home: React.FC = () => {
         {products.map((product) => (
           <div
             className="p-2 bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300"
-            key={product.node.id}
+            key={product.id}
           >
             <div className="relative flex justify-center items-center group">
-              {product.node.featuredImage && (
+              {product.images && product.images.length > 0 ? (
                 <img
-                  src={product.node.featuredImage.url}
-                  alt={product.node.title}
+                  src={product.images[0].url}
+                  alt={product.name}
                   className="w-full h-56 object-scale-down group-hover:blur-sm"
                 />
+              ) : (
+                <div className="w-full h-56 flex items-center justify-center bg-gray-100 text-gray-400">
+                  No image available
+                </div>
               )}
               <button className="hidden font-sans lg:block absolute py-2.5 px-5 me-2 mb-2 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 group-hover:opacity-100 opacity-0 transition-opacity duration-1000">
                 Add to Cart
               </button>
             </div>
             <div className="p-4">
-              <h2 className="text-lg font-semibold mb-2">
-                {product.node.title}
+              <h2 className="text-lg font-semibold mb-1">
+                {product.name}
               </h2>
-              <p className="text-sm text-gray-600 mb-4 line-clamp-3">
-                {product.node.description}
-              </p>
-              {product.node.variants.edges.length > 0 && (
-                <p className="text-lg font-bold text-indigo-600">
-                  {product.node.variants.edges[0].node.price.amount}{" "}
-                  {product.node.variants.edges[0].node.price.currencyCode}
-                </p>
+              {product.category && (
+                <span className="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded mb-2">
+                  {product.category}
+                </span>
               )}
+              <p className="text-sm text-gray-600 mb-4 line-clamp-3">
+                {product.description}
+              </p>
+              <p className="text-lg font-bold text-indigo-600">
+                ${product.price.toFixed(2)}
+              </p>
+              <p className="text-sm text-gray-500">
+                In Stock: {product.stock_quantity}
+              </p>
             </div>
           </div>
         ))}
