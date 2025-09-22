@@ -1,4 +1,4 @@
-# E-commerce Cart Microservice Platform
+# E-commerce Cart Microservice Platform ( NestJs | PostgresSQL | gRPC | Typeorm )
 
 A modern, scalable e-commerce platform built with a microservices architecture, showcasing best practices in distributed systems design.
 
