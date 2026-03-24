@@ -8,7 +8,7 @@ export class HealthController {
       status: 'ok',
       timestamp: new Date().toISOString(),
       service: 'api-gateway',
-      uptime: process.uptime()
+      uptime: process.uptime(),
     };
   }
 }

@@ -13,14 +13,25 @@ export class CartController {
   }
 
   @GrpcMethod('CartService', 'AddToCart')
-  async addToCart(data: { user_id: number; product_id: number; quantity: number }) {
-    const cart = await this.cartService.addToCart(data.user_id, data.product_id, data.quantity);
+  async addToCart(data: {
+    user_id: number;
+    product_id: number;
+    quantity: number;
+  }) {
+    const cart = await this.cartService.addToCart(
+      data.user_id,
+      data.product_id,
+      data.quantity,
+    );
     return { cart: this.transformCartToGrpc(cart) };
   }
 
   @GrpcMethod('CartService', 'UpdateCartItem')
   async updateCartItem(data: { cart_item_id: number; quantity: number }) {
-    const cart = await this.cartService.updateCartItem(data.cart_item_id, data.quantity);
+    const cart = await this.cartService.updateCartItem(
+      data.cart_item_id,
+      data.quantity,
+    );
     return { cart: this.transformCartToGrpc(cart) };
   }
 
@@ -42,24 +53,27 @@ export class CartController {
       user_id: cart.userId,
       status: cart.status,
       total_amount: cart.totalAmount,
-      items: cart.items?.map(item => ({
-        id: item.id,
-        product_id: item.productId,
-        quantity: item.quantity,
-        unit_price: item.unitPrice,
-        total_price: item.totalPrice,
-        product: item.product ? {
-          id: item.product.id,
-          name: item.product.name,
-          description: item.product.description,
-          price: item.product.price,
-          stock_quantity: item.product.stockQuantity,
-          category: item.product.category,
-          image_urls: item.product.images?.map(img => img.url) || []
-        } : null
-      })) || [],
+      items:
+        cart.items?.map((item) => ({
+          id: item.id,
+          product_id: item.productId,
+          quantity: item.quantity,
+          unit_price: item.unitPrice,
+          total_price: item.totalPrice,
+          product: item.product
+            ? {
+                id: item.product.id,
+                name: item.product.name,
+                description: item.product.description,
+                price: item.product.price,
+                stock_quantity: item.product.stockQuantity,
+                category: item.product.category,
+                image_urls: item.product.images?.map((img) => img.url) || [],
+              }
+            : null,
+        })) || [],
       created_at: cart.createdAt?.toISOString(),
-      updated_at: cart.updatedAt?.toISOString()
+      updated_at: cart.updatedAt?.toISOString(),
     };
   }
 }

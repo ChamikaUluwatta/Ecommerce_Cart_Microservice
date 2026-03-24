@@ -12,6 +12,8 @@ export class ProductImage {
   @Column({ nullable: true })
   altText: string;
 
-  @ManyToOne(() => Product, product => product.images, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Product, (product) => product.images, {
+    onDelete: 'CASCADE',
+  })
   product: Product;
 }

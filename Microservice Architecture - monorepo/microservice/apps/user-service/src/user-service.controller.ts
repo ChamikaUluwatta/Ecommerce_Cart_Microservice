@@ -33,21 +33,25 @@ export class UserController {
       is_default?: boolean;
     }>;
   }) {
-    const addressData = data.addresses?.map(addr => ({
+    const addressData =
+      data.addresses?.map((addr) => ({
       street: addr.street,
       city: addr.city,
       state: addr.state,
       zipCode: addr.zip_code,
       country: addr.country,
-      isDefault: addr.is_default || false
+        isDefault: addr.is_default || false,
     })) || [];
 
-    const user = await this.userService.create({
+    const user = await this.userService.create(
+      {
       email: data.email,
       firstName: data.first_name,
       lastName: data.last_name,
       phone: data.phone,
-    }, addressData);
+      },
+      addressData,
+    );
     
     return { user: this.transformUserToGrpc(user) };
   }
@@ -74,16 +78,20 @@ export class UserController {
     if (data.last_name) updateData.lastName = data.last_name;
     if (data.phone) updateData.phone = data.phone;
     
-    const addressData = data.addresses?.map(addr => ({
+    const addressData = data.addresses?.map((addr) => ({
       street: addr.street,
       city: addr.city,
       state: addr.state,
       zipCode: addr.zip_code,
       country: addr.country,
-      isDefault: addr.is_default || false
+      isDefault: addr.is_default || false,
     }));
 
-    const user = await this.userService.update(data.id, updateData, addressData);
+    const user = await this.userService.update(
+      data.id,
+      updateData,
+      addressData,
+    );
     return { user: this.transformUserToGrpc(user) };
   }
 
@@ -100,17 +108,18 @@ export class UserController {
       first_name: user.firstName,
       last_name: user.lastName,
       phone: user.phone,
-      addresses: user.addresses?.map(addr => ({
+      addresses:
+        user.addresses?.map((addr) => ({
         id: addr.id,
         street: addr.street,
         city: addr.city,
         state: addr.state,
         zip_code: addr.zipCode,
         country: addr.country,
-        is_default: addr.isDefault
+          is_default: addr.isDefault,
       })) || [],
       created_at: user.createdAt?.toISOString(),
-      updated_at: user.updatedAt?.toISOString()
+      updated_at: user.updatedAt?.toISOString(),
     };
   }
 }

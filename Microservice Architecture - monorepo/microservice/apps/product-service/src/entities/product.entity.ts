@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { ProductImage } from './product_image.entity';
 
 @Entity('products')
@@ -21,7 +28,7 @@ export class Product {
   @Column()
   category: string;
 
-  @OneToMany(() => ProductImage, image => image.product, { cascade: true })
+  @OneToMany(() => ProductImage, (image) => image.product, { cascade: true })
   images: ProductImage[];
 
   @CreateDateColumn()

@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Inject,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ClientGrpc } from '@nestjs/microservices';
@@ -29,7 +34,8 @@ export class CartService {
   ) {}
 
   onModuleInit() {
-    this.productService = this.productClient.getService<ProductService>('ProductService');
+    this.productService =
+      this.productClient.getService<ProductService>('ProductService');
     this.userService = this.userClient.getService<UserService>('UserService');
   }
 
@@ -45,7 +51,7 @@ export class CartService {
       } catch (error) {
         throw new NotFoundException('User not found');
       }
-      
+
       cart = this.cartRepository.create({
         userId,
         items: [],
@@ -58,10 +64,12 @@ export class CartService {
     const cartWithProducts = { ...cart, items: <any[]>[] };
     for (const item of cart.items) {
       try {
-        const productResponse = await this.productService.getProduct({ id: item.productId }).toPromise();
+        const productResponse = await this.productService
+          .getProduct({ id: item.productId })
+          .toPromise();
         cartWithProducts.items.push({
           ...item,
-          product: productResponse.product
+          product: productResponse.product,
         });
       } catch (error) {
         console.error(`Failed to fetch product ${item.productId}:`, error);
@@ -72,20 +80,26 @@ export class CartService {
     return cartWithProducts;
   }
 
-  async addToCart(userId: number, productId: number, quantity: number): Promise<Cart> {
+  async addToCart(
+    userId: number,
+    productId: number,
+    quantity: number,
+  ): Promise<Cart> {
     if (quantity <= 0) {
       throw new BadRequestException('Quantity must be greater than 0');
     }
 
     let productResponse;
     try {
-      productResponse = await this.productService.getProduct({ id: productId }).toPromise();
+      productResponse = await this.productService
+        .getProduct({ id: productId })
+        .toPromise();
     } catch (error) {
       throw new NotFoundException('Product not found');
     }
 
     const product = productResponse.product;
-    
+
     if (product.stock_quantity < quantity) {
       throw new BadRequestException('Insufficient stock');
     }
@@ -99,14 +113,18 @@ export class CartService {
       cart = await this.getCartByUserId(userId);
     }
 
-    const existingItem = cart.items.find(item => item.productId === productId);
-    
+    const existingItem = cart.items.find(
+      (item) => item.productId === productId,
+    );
+
     if (existingItem) {
       const newQuantity = existingItem.quantity + quantity;
       if (product.stock_quantity < newQuantity) {
-        throw new BadRequestException('Insufficient stock for the requested quantity');
+        throw new BadRequestException(
+          'Insufficient stock for the requested quantity',
+        );
       }
-      
+
       existingItem.quantity = newQuantity;
       existingItem.totalPrice = existingItem.unitPrice * newQuantity;
       await this.cartItemRepository.save(existingItem);
@@ -122,7 +140,10 @@ export class CartService {
       cart.items.push(cartItem);
     }
 
-    cart.totalAmount = cart.items.reduce((total, item) => total + item.totalPrice, 0);
+    cart.totalAmount = cart.items.reduce(
+      (total, item) => total + item.totalPrice,
+      0,
+    );
     await this.cartRepository.save(cart);
 
     return this.getCartByUserId(userId);
@@ -143,9 +164,11 @@ export class CartService {
     }
 
     try {
-      const productResponse = await this.productService.getProduct({ id: cartItem.productId }).toPromise();
+      const productResponse = await this.productService
+        .getProduct({ id: cartItem.productId })
+        .toPromise();
       const product = productResponse.product;
-      
+
       if (product.stock_quantity < quantity) {
         throw new BadRequestException('Insufficient stock');
       }
@@ -163,7 +186,10 @@ export class CartService {
     });
 
     if (cart) {
-      cart.totalAmount = cart.items.reduce((total, item) => total + item.totalPrice, 0);
+      cart.totalAmount = cart.items.reduce(
+        (total, item) => total + item.totalPrice,
+        0,
+      );
       await this.cartRepository.save(cart);
       return this.getCartByUserId(cart.userId);
     }
@@ -183,7 +209,7 @@ export class CartService {
 
     const cartId = cartItem.cart.id;
     const userId = cartItem.cart.userId;
-    
+
     await this.cartItemRepository.remove(cartItem);
 
     const cart = await this.cartRepository.findOne({
@@ -192,8 +218,11 @@ export class CartService {
     });
 
     if (cart) {
-    cart.totalAmount = cart.items.reduce((total, item) => total + item.totalPrice, 0);
-    await this.cartRepository.save(cart);
+      cart.totalAmount = cart.items.reduce(
+        (total, item) => total + item.totalPrice,
+        0,
+      );
+      await this.cartRepository.save(cart);
 
       return this.getCartByUserId(userId);
     }

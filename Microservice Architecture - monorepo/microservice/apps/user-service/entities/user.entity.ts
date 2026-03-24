@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Address } from './address.entity';
 
 @Entity('users')
@@ -18,7 +25,7 @@ export class User {
   @Column({ nullable: true })
   phone: string;
 
-  @OneToMany(() => Address, address => address.user, { cascade: true })
+  @OneToMany(() => Address, (address) => address.user, { cascade: true })
   addresses: Address[];
 
   @CreateDateColumn()

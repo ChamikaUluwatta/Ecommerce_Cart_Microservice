@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
@@ -43,7 +47,10 @@ export class UserService {
     return user;
   }
 
-  async create(userData: Partial<User>, addressData: Partial<Address>[] = []): Promise<User> {
+  async create(
+    userData: Partial<User>,
+    addressData: Partial<Address>[] = [],
+  ): Promise<User> {
     const existingUser = await this.userRepository.findOne({
       where: { email: userData.email },
     });
@@ -54,21 +61,25 @@ export class UserService {
 
     const user = this.userRepository.create(userData);
     const savedUser = await this.userRepository.save(user);
-    
+
     if (addressData.length > 0) {
-      const addresses = addressData.map(addr => 
-        this.addressRepository.create({ ...addr, user: savedUser })
+      const addresses = addressData.map((addr) =>
+        this.addressRepository.create({ ...addr, user: savedUser }),
       );
       await this.addressRepository.save(addresses);
       savedUser.addresses = addresses;
     }
-    
+
     return savedUser;
   }
 
-  async update(id: number, userData: Partial<User>, addressData?: Partial<Address>[]): Promise<User> {
+  async update(
+    id: number,
+    userData: Partial<User>,
+    addressData?: Partial<Address>[],
+  ): Promise<User> {
     const user = await this.findOne(id);
-    
+
     if (userData.email && userData.email !== user.email) {
       const existingUser = await this.userRepository.findOne({
         where: { email: userData.email },
@@ -78,15 +89,15 @@ export class UserService {
         throw new ConflictException('User with this email already exists');
       }
     }
-    
+
     Object.assign(user, userData);
     await this.userRepository.save(user);
-    
+
     if (addressData) {
       await this.addressRepository.delete({ user: { id } });
       if (addressData.length > 0) {
-        const addresses = addressData.map(addr => 
-          this.addressRepository.create({ ...addr, user })
+        const addresses = addressData.map((addr) =>
+          this.addressRepository.create({ ...addr, user }),
         );
         await this.addressRepository.save(addresses);
         user.addresses = addresses;
@@ -94,7 +105,7 @@ export class UserService {
         user.addresses = [];
       }
     }
-    
+
     return user;
   }
 

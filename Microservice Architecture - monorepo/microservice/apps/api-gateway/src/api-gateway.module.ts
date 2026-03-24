@@ -16,6 +16,13 @@ import { UserController } from './user/user.controller';
           package: 'product',
           protoPath: join(__dirname, '../../../proto/product.proto'),
           url: 'product-service:50002',
+          loader: {
+            keepCase: true,
+            longs: Number,
+            enums: String,
+            defaults: true,
+            oneofs: true,
+          },
         },
       },
       {
@@ -24,7 +31,14 @@ import { UserController } from './user/user.controller';
         options: {
           package: 'cart',
           protoPath: join(__dirname, '../../../proto/cart.proto'),
-          url: 'cart-service:50001',  // Fixed port to match the cart service
+          url: 'cart-service:50001',
+          loader: {
+            keepCase: true,
+            longs: Number,
+            enums: String,
+            defaults: true,
+            oneofs: true,
+          },
         },
       },
       {
@@ -34,11 +48,23 @@ import { UserController } from './user/user.controller';
           package: 'user',
           protoPath: join(__dirname, '../../../proto/user.proto'),
           url: 'user-service:50003',
+          loader: {
+            keepCase: true,
+            longs: Number,
+            enums: String,
+            defaults: true,
+            oneofs: true,
+          },
         },
-      }
-      
-  ])],
-  controllers: [CartController,HealthController,ProductController,UserController],
+      },
+    ]),
+  ],
+  controllers: [
+    CartController,
+    HealthController,
+    ProductController,
+    UserController,
+  ],
   providers: [],
 })
 export class ApiGatewayModule {}

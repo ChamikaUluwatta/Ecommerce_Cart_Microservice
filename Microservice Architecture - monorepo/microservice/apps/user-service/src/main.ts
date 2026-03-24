@@ -11,7 +11,7 @@ async function bootstrap() {
       options: {
         package: 'user',
         protoPath: join(__dirname, '../../../proto/user.proto'),
-        url: '0.0.0.0:50003',  // Bind to all interfaces
+        url: '0.0.0.0:50003', // Bind to all interfaces
       },
     },
   );

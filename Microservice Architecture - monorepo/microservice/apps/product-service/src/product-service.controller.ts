@@ -13,18 +13,22 @@ export class ProductController {
   }
 
   @GrpcMethod('ProductService', 'GetProducts')
-  async getProducts(data: { page?: number; limit?: number; category?: string }) {
+  async getProducts(data: {
+    page?: number;
+    limit?: number;
+    category?: string;
+  }) {
     const { products, total } = await this.productService.findAll(
       data.page || 1,
       data.limit || 10,
-      data.category
+      data.category,
     );
-    
+
     return {
-      products: products.map(product => this.transformProductToGrpc(product)),
+      products: products.map((product) => this.transformProductToGrpc(product)),
       total,
       page: data.page || 1,
-      limit: data.limit || 10
+      limit: data.limit || 10,
     };
   }
 
@@ -37,14 +41,17 @@ export class ProductController {
     category: string;
     image_urls: string[];
   }) {
-    const product = await this.productService.create({
-      name: data.name,
-      description: data.description,
-      price: data.price,
-      stockQuantity: data.stock_quantity,
-      category: data.category,
-    }, data.image_urls || []);
-    
+    const product = await this.productService.create(
+      {
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        stockQuantity: data.stock_quantity,
+        category: data.category,
+      },
+      data.image_urls || [],
+    );
+
     return { product: this.transformProductToGrpc(product) };
   }
 
@@ -62,10 +69,15 @@ export class ProductController {
     if (data.name) updateData.name = data.name;
     if (data.description) updateData.description = data.description;
     if (data.price) updateData.price = data.price;
-    if (data.stock_quantity !== undefined) updateData.stockQuantity = data.stock_quantity;
+    if (data.stock_quantity !== undefined)
+      updateData.stockQuantity = data.stock_quantity;
     if (data.category) updateData.category = data.category;
 
-    const product = await this.productService.update(data.id, updateData, data.image_urls);
+    const product = await this.productService.update(
+      data.id,
+      updateData,
+      data.image_urls,
+    );
     return { product: this.transformProductToGrpc(product) };
   }
 
@@ -82,8 +94,14 @@ export class ProductController {
   }
 
   @GrpcMethod('ProductService', 'UpdateProductStock')
-  async updateProductStock(data: { product_id: number; quantity_change: number }) {
-    const newStockQuantity = await this.productService.updateStock(data.product_id, data.quantity_change);
+  async updateProductStock(data: {
+    product_id: number;
+    quantity_change: number;
+  }) {
+    const newStockQuantity = await this.productService.updateStock(
+      data.product_id,
+      data.quantity_change,
+    );
     return { new_stock_quantity: newStockQuantity };
   }
 
@@ -101,12 +119,13 @@ export class ProductController {
       price: product.price,
       stock_quantity: product.stockQuantity,
       category: product.category,
-      images: product.images?.map(img => ({
-        id: img.id,
-        url: img.url
-      })) || [],
+      images:
+        product.images?.map((img) => ({
+          id: img.id,
+          url: img.url,
+        })) || [],
       created_at: product.createdAt?.toISOString(),
-      updated_at: product.updatedAt?.toISOString()
+      updated_at: product.updatedAt?.toISOString(),
     };
   }
 }
