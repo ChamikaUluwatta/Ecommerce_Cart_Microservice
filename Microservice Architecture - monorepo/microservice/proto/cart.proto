@@ -49,6 +49,8 @@ message Cart {
   string status = 3;
   double total_amount = 4;
   repeated CartItem items = 5;
+  string created_at = 6;
+  string updated_at = 7;
 }
 
 message CartItem {
@@ -69,5 +71,3 @@ message Product {
   string category = 6;
   repeated string image_urls = 7;
 }
-
-
