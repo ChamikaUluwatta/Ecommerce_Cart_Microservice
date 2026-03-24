@@ -8,9 +8,12 @@ import {
   Param,
   Query,
   Inject,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 interface ProductService {
   getProduct(data: { id: number }): Observable<any>;
@@ -66,7 +69,20 @@ export class ProductController {
 
   @Get(':id')
   getProduct(@Param('id') id: string): Observable<any> {
-    return this.productService.getProduct({ id: parseInt(id) });
+    return this.productService.getProduct({ id: parseInt(id) }).pipe(
+      catchError((error) => {
+        return throwError(
+          () =>
+            new HttpException(
+              {
+                statusCode: 404,
+                message: error.message || 'Product not found',
+              },
+              HttpStatus.NOT_FOUND,
+            ),
+        );
+      }),
+    );
   }
 
   @Post()
@@ -81,7 +97,20 @@ export class ProductController {
       image_urls: string[];
     },
   ): Observable<any> {
-    return this.productService.createProduct(body);
+    return this.productService.createProduct(body).pipe(
+      catchError((error) => {
+        return throwError(
+          () =>
+            new HttpException(
+              {
+                statusCode: 400,
+                message: error.message || 'Failed to create product',
+              },
+              HttpStatus.BAD_REQUEST,
+            ),
+        );
+      }),
+    );
   }
 
   @Put(':id')
@@ -97,12 +126,39 @@ export class ProductController {
       image_urls?: string[];
     },
   ): Observable<any> {
-    return this.productService.updateProduct({ id: parseInt(id), ...body });
+    const data = { id: parseInt(id), ...body };
+    return this.productService.updateProduct(data).pipe(
+      catchError((error) => {
+        return throwError(
+          () =>
+            new HttpException(
+              {
+                statusCode: 404,
+                message: error.message || 'Product not found',
+              },
+              HttpStatus.NOT_FOUND,
+            ),
+        );
+      }),
+    );
   }
 
   @Delete(':id')
   deleteProduct(@Param('id') id: string): Observable<any> {
-    return this.productService.deleteProduct({ id: parseInt(id) });
+    return this.productService.deleteProduct({ id: parseInt(id) }).pipe(
+      catchError((error) => {
+        return throwError(
+          () =>
+            new HttpException(
+              {
+                statusCode: 404,
+                message: error.message || 'Product not found',
+              },
+              HttpStatus.NOT_FOUND,
+            ),
+        );
+      }),
+    );
   }
 
   @Post('seed')

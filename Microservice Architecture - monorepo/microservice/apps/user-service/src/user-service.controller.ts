@@ -1,5 +1,5 @@
-import { Controller } from '@nestjs/common';
-import { GrpcMethod } from '@nestjs/microservices';
+import { Controller, NotFoundException } from '@nestjs/common';
+import { GrpcMethod, RpcException } from '@nestjs/microservices';
 import { UserService } from './user-service.service';
 
 @Controller()
@@ -8,14 +8,28 @@ export class UserController {
 
   @GrpcMethod('UserService', 'GetUser')
   async getUser(data: { id: number }) {
-    const user = await this.userService.findOne(data.id);
-    return { user: this.transformUserToGrpc(user) };
+    try {
+      const user = await this.userService.findOne(data.id);
+      return { user: this.transformUserToGrpc(user) };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw new RpcException(error.message);
+      }
+      throw error;
+    }
   }
 
   @GrpcMethod('UserService', 'GetUserByEmail')
   async getUserByEmail(data: { email: string }) {
-    const user = await this.userService.findByEmail(data.email);
-    return { user: this.transformUserToGrpc(user) };
+    try {
+      const user = await this.userService.findByEmail(data.email);
+      return { user: this.transformUserToGrpc(user) };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw new RpcException(error.message);
+      }
+      throw error;
+    }
   }
 
   @GrpcMethod('UserService', 'CreateUser')
@@ -35,24 +49,24 @@ export class UserController {
   }) {
     const addressData =
       data.addresses?.map((addr) => ({
-      street: addr.street,
-      city: addr.city,
-      state: addr.state,
-      zipCode: addr.zip_code,
-      country: addr.country,
+        street: addr.street,
+        city: addr.city,
+        state: addr.state,
+        zipCode: addr.zip_code,
+        country: addr.country,
         isDefault: addr.is_default || false,
-    })) || [];
+      })) || [];
 
     const user = await this.userService.create(
       {
-      email: data.email,
-      firstName: data.first_name,
-      lastName: data.last_name,
-      phone: data.phone,
+        email: data.email,
+        firstName: data.first_name,
+        lastName: data.last_name,
+        phone: data.phone,
       },
       addressData,
     );
-    
+
     return { user: this.transformUserToGrpc(user) };
   }
 
@@ -77,7 +91,7 @@ export class UserController {
     if (data.first_name) updateData.firstName = data.first_name;
     if (data.last_name) updateData.lastName = data.last_name;
     if (data.phone) updateData.phone = data.phone;
-    
+
     const addressData = data.addresses?.map((addr) => ({
       street: addr.street,
       city: addr.city,
@@ -110,14 +124,14 @@ export class UserController {
       phone: user.phone,
       addresses:
         user.addresses?.map((addr) => ({
-        id: addr.id,
-        street: addr.street,
-        city: addr.city,
-        state: addr.state,
-        zip_code: addr.zipCode,
-        country: addr.country,
+          id: addr.id,
+          street: addr.street,
+          city: addr.city,
+          state: addr.state,
+          zip_code: addr.zipCode,
+          country: addr.country,
           is_default: addr.isDefault,
-      })) || [],
+        })) || [],
       created_at: user.createdAt?.toISOString(),
       updated_at: user.updatedAt?.toISOString(),
     };
